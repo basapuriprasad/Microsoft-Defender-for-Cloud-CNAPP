@@ -1,0 +1,55 @@
+// Run each section separately in Azure Resource Graph Explorer.
+// Scope to approved subscriptions. ARG may lag; risk-based score is not calculated here.
+
+// 01 Classic Secure Score records
+SecurityResources
+| where type =~ 'microsoft.security/securescores'
+| project subscriptionId, name, Current=todouble(properties.score.current), Max=todouble(properties.score.max), Percentage=todouble(properties.score.percentage)
+
+// 02 Classic control breakdown where available
+SecurityResources
+| where type =~ 'microsoft.security/securescores/securescorecontrols'
+| project subscriptionId, Control=tostring(properties.displayName), Current=todouble(properties.score.current), Max=todouble(properties.score.max), Healthy=toint(properties.healthyResourceCount), Unhealthy=toint(properties.unhealthyResourceCount)
+
+// 03 Assessment counts; not distinct assets
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| summarize Records=count() by subscriptionId, Status=tostring(properties.status.code), Severity=tostring(properties.metadata.severity)
+
+// 04 Open recommendation details for manual review
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| where tostring(properties.status.code) =~ 'Unhealthy'
+| project id, subscriptionId, Recommendation=tostring(properties.displayName), Severity=tostring(properties.metadata.severity), ResourceDetails=properties.resourceDetails
+
+// 05 Assessment status reasons, including reported exemptions
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| summarize Records=count() by State=tostring(properties.status.code), Reason=tostring(properties.status.cause)
+
+// 06 Azure Policy exemption inventory
+PolicyResources
+| where type =~ 'microsoft.authorization/policyexemptions'
+| project id, subscriptionId, Category=tostring(properties.exemptionCategory), Assignment=tostring(properties.policyAssignmentId), ExpiresOn=todatetime(properties.expiresOn)
+
+// 07 Expired or upcoming Azure Policy exemption review
+PolicyResources
+| where type =~ 'microsoft.authorization/policyexemptions'
+| extend ExpiresOn=todatetime(properties.expiresOn)
+| where isnull(ExpiresOn) or ExpiresOn <= now()+14d
+| project id, Category=tostring(properties.exemptionCategory), ExpiresOn
+
+// 08 Azure Policy state for the custom pilot assignment
+PolicyResources
+| where type =~ 'microsoft.policyinsights/policystates'
+| where tostring(properties.policyAssignmentId) endswith '/policyAssignments/cnapp-pilot-blob-audit'
+| summarize Records=count() by subscriptionId, ComplianceState=tostring(properties.complianceState)
+
+// 09 Native storage account property review
+Resources
+| where type =~ 'microsoft.storage/storageaccounts'
+| project id, subscriptionId, AllowsAnonymousBlobAccess=tostring(properties.allowBlobPublicAccess)
+
+// 10 Native inventory denominator context (Azure resources only)
+Resources
+| summarize Resources=count() by subscriptionId,type

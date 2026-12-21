@@ -1,0 +1,8 @@
+scope,finding_id,status,risk,owner,expires_on,evidence
+prod,F001,healthy,critical,network,,CHG-001
+prod,F002,healthy,high,platform,,
+prod,F003,exempt,medium,data,2027-01-31,EX-003
+prod,F005,open,high,platform,,
+prod,F006,open,medium,data,,
+prod,F007,exempt,high,network,2026-12-21,EX-007
+prod,F008,unknown,unknown,,,

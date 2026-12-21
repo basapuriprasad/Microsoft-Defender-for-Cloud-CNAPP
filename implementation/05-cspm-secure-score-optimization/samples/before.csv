@@ -1,0 +1,8 @@
+scope,finding_id,status,risk,owner,expires_on,evidence
+prod,F001,open,critical,network,,
+prod,F002,open,high,platform,,
+prod,F003,open,medium,data,,
+prod,F004,open,high,identity,,
+prod,F005,healthy,high,platform,,
+prod,F006,open,medium,data,,
+prod,F007,exempt,high,network,2026-12-21,EX-007
