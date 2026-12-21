@@ -1,0 +1,7 @@
+# Set TF_VAR_tenant_id and TF_VAR_subscription_id from approved scope.
+enable_approved_plan = false
+server_plan          = "P2"
+# Illustrative only: review all applicable extension settings before activation.
+approved_extensions = [
+  { name = "AgentlessVmScanning", isEnabled = "True" }
+]

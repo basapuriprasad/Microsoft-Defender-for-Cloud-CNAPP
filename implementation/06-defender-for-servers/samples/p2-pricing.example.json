@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "pricingTier": "Standard",
+    "subPlan": "P2",
+    "extensions": [
+      {
+        "name": "AgentlessVmScanning",
+        "isEnabled": "True"
+      }
+    ]
+  }
+}

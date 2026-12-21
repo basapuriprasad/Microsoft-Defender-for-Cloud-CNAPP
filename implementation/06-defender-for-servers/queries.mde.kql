@@ -1,0 +1,15 @@
+// Defender advanced hunting, not Azure Resource Graph.
+// Execute independently with approved device scope and data access.
+
+// 01 Latest observed device records for Windows and Linux
+DeviceInfo
+| where Timestamp > ago(7d)
+| summarize arg_max(Timestamp, *) by DeviceId
+| where OSPlatform startswith "WindowsServer" or OSPlatform =~ "Linux"
+| project Timestamp, DeviceId, DeviceName, OSPlatform, OnboardingStatus, SensorHealthState
+// Filter by approved server inventory: Linux platform alone does not establish server role.
+
+// 02 Software vulnerability records (current table snapshot)
+DeviceTvmSoftwareVulnerabilities
+| summarize CVEs=dcount(CveId) by DeviceId, DeviceName, VulnerabilitySeverityLevel
+// No rows is not proof of no vulnerabilities; reconcile actual device and VA coverage.

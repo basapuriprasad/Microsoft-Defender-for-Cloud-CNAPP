@@ -1,0 +1,41 @@
+// Azure Resource Graph Explorer: run each section independently in approved scopes.
+// No records may mean missing permissions, unsupported resource type or delayed indexing.
+
+// 01 Azure and Arc server inventory
+Resources
+| where type in~ ('microsoft.compute/virtualmachines','microsoft.hybridcompute/machines')
+| project id, name, subscriptionId, type, location, resourceGroup
+
+// 02 Servers pricing records where exposed; inspect effective inheritance via GET
+SecurityResources
+| where type =~ 'microsoft.security/pricings' and name =~ 'VirtualMachines'
+| project id, subscriptionId, Tier=tostring(properties.pricingTier), SubPlan=tostring(properties.subPlan), Inherited=tostring(properties.inherited), InheritedFrom=tostring(properties.inheritedFrom)
+
+// 03 Azure / Arc extension inventory where exposed
+Resources
+| where type in~ ('microsoft.compute/virtualmachines/extensions','microsoft.hybridcompute/machines/extensions')
+| where name has 'MDE.Windows' or name has 'MDE.Linux'
+| project id, name, subscriptionId, ProvisioningState=tostring(properties.provisioningState)
+
+// 04 Arc connection state
+Resources
+| where type =~ 'microsoft.hybridcompute/machines'
+| project id, name, subscriptionId, Status=tostring(properties.status), AgentVersion=tostring(properties.agentVersion)
+
+// 05 Unhealthy endpoint-protection assessment candidates; confirm actual recommendation identity
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| where tostring(properties.status.code) =~ 'Unhealthy'
+| where tostring(properties.displayName) contains 'endpoint protection'
+| project id, subscriptionId, Recommendation=tostring(properties.displayName), ResourceDetails=properties.resourceDetails
+
+// 06 Vulnerability recommendation candidates; not a comprehensive CVE inventory
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| where tostring(properties.displayName) contains 'vulnerabilit'
+| project id, subscriptionId, Recommendation=tostring(properties.displayName), State=tostring(properties.status.code), ResourceDetails=properties.resourceDetails
+
+// 07 Vulnerability subassessment candidates; inspect actual schema/parent identity
+SecurityResources
+| where type =~ 'microsoft.security/assessments/subassessments'
+| project id, subscriptionId, Finding=tostring(properties.displayName), Severity=tostring(properties.status.severity), State=tostring(properties.status.code), ResourceDetails=properties.resourceDetails
