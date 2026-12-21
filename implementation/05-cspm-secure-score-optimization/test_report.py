@@ -49,8 +49,8 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(result['review_queue'][0]['owner'], 'UNASSIGNED')
 
     def test_scope_identity(self):
-        result = self.check([row()], [row(scope='dev')])['changes']
-        self.assertEqual(result['changes'], {'missing_from_export': 1, 'newly_observed': 1})
+        changes = self.check([row()], [row(scope='dev')])['changes']
+        self.assertEqual(changes, {'missing_from_export': 1, 'newly_observed': 1})
 
     def test_invalid_state(self):
         with self.assertRaises(ValueError): self.check([], [row(status='fixed')])
