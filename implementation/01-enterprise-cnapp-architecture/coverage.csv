@@ -1,0 +1,9 @@
+cloud,scope_alias,environment,proposed_posture,workload_review,owner,observed_coverage
+Azure,az-prod-app,production,Defender CSPM,Servers and Containers,App Platform,Unknown
+Azure,az-prod-data,production,Defender CSPM,Storage and Databases,Data Platform,Unknown
+Azure,az-shared,shared,Defender CSPM,Servers and Key Vault,Cloud Platform,Unknown
+Azure,az-dev,development,Foundational CSPM,Review eligible workloads,Dev Platform,Unknown
+Azure,az-sandbox,test,Foundational CSPM,Approved pilot only,Security Engineering,Unknown
+AWS,aws-prod,production,Defender CSPM,Review EC2 and EKS coverage,AWS Platform,Unknown
+AWS,aws-dev,development,Foundational CSPM,Review eligible workloads,AWS Platform,Unknown
+GCP,gcp-app,production,Defender CSPM,Review compute and GKE coverage,GCP Platform,Unknown

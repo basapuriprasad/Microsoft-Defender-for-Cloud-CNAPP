@@ -1,0 +1,6 @@
+finding_id,status,severity,internet_exposed,attack_path,critical_asset
+F001,unhealthy,high,yes,yes,yes
+F002,unhealthy,medium,no,no,no
+F003,unknown,unknown,unknown,unknown,yes
+F004,healthy,low,no,no,no
+F005,unhealthy,medium,yes,no,yes

@@ -1,0 +1,35 @@
+// Azure Resource Graph Explorer; execute each query separately.
+// Scope to approved subscriptions. Connected cloud data and metadata depend on coverage.
+
+// 01 Azure resource inventory by type
+Resources
+| summarize Resources=count() by subscriptionId,type
+| order by subscriptionId asc, Resources desc
+
+// 02 Assessment record counts, not distinct asset counts or Secure Score
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| extend State=tostring(properties.status.code), Severity=tostring(properties.metadata.severity)
+| summarize Assessments=count() by subscriptionId,State,Severity
+| order by Assessments desc
+
+// 03 Open recommendation detail, preserving assessment identity
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| where tostring(properties.status.code) =~ 'Unhealthy'
+| project id, subscriptionId, Recommendation=tostring(properties.displayName),
+    Severity=tostring(properties.metadata.severity), ResourceDetails=properties.resourceDetails
+| order by id asc
+
+// 04 Azure resource owner-tag gaps; adapt tag convention to local policy
+Resources
+| where isempty(tostring(tags['Owner']))
+| project id, name, type, subscriptionId, resourceGroup
+| order by id asc
+
+// 05 Connected security resources visible to the query identity
+SecurityResources
+| where type =~ 'microsoft.security/securityconnectors'
+| project id, name, subscriptionId, location
+| order by id asc
+// Empty output is not proof that no connectors exist; review scope and permissions.
