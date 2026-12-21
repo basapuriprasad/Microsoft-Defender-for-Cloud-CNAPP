@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "enablePaidCspm": {
+      "value": false
+    },
+    "approvedExtensions": {
+      "value": [
+        {
+          "name": "AgentlessVmScanning",
+          "isEnabled": "False"
+        },
+        {
+          "name": "AgentlessDiscoveryForKubernetes",
+          "isEnabled": "False"
+        },
+        {
+          "name": "ContainerRegistriesVulnerabilityAssessments",
+          "isEnabled": "False"
+        },
+        {
+          "name": "SensitiveDataDiscovery",
+          "isEnabled": "False"
+        },
+        {
+          "name": "EntraPermissionsManagement",
+          "isEnabled": "False"
+        }
+      ]
+    }
+  }
+}

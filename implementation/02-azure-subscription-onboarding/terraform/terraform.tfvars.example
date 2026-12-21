@@ -1,0 +1,9 @@
+# Set TF_VAR_subscription_id and TF_VAR_tenant_id in the approved environment.
+enable_paid_cspm = false
+approved_extensions = [
+  { name = "AgentlessVmScanning", isEnabled = "False" },
+  { name = "AgentlessDiscoveryForKubernetes", isEnabled = "False" },
+  { name = "ContainerRegistriesVulnerabilityAssessments", isEnabled = "False" },
+  { name = "SensitiveDataDiscovery", isEnabled = "False" },
+  { name = "EntraPermissionsManagement", isEnabled = "False" }
+]

@@ -1,0 +1,36 @@
+// Azure Resource Graph Explorer. Select approved subscriptions and execute separately.
+// ARG can lag control-plane state. No rows is not proof that coverage is absent or healthy.
+
+// 01 Visible Defender pricing by subscription and plan
+SecurityResources
+| where type =~ 'microsoft.security/pricings'
+| project subscriptionId, Plan=name, Tier=tostring(properties.pricingTier), SubPlan=tostring(properties.subPlan), id
+| order by subscriptionId asc, Plan asc
+
+// 02 CloudPosture extension settings (may be absent when Free)
+SecurityResources
+| where type =~ 'microsoft.security/pricings' and name =~ 'CloudPosture'
+| mv-expand Extension=properties.extensions
+| project subscriptionId, ExtensionName=tostring(Extension.name), Enabled=tostring(Extension.isEnabled)
+| order by subscriptionId asc, ExtensionName asc
+
+// 03 Assessment status counts; these count records, not unique assets
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| summarize Assessments=count() by subscriptionId, Status=tostring(properties.status.code)
+
+// 04 Unhealthy recommendations and source context
+SecurityResources
+| where type =~ 'microsoft.security/assessments' and tostring(properties.status.code) =~ 'Unhealthy'
+| project subscriptionId, id, Recommendation=tostring(properties.displayName), Severity=tostring(properties.metadata.severity), ResourceDetails=properties.resourceDetails
+| order by id asc
+
+// 05 Native Azure inventory for comparison with assessed assets
+Resources
+| summarize Resources=count() by subscriptionId, type
+| order by subscriptionId asc, Resources desc
+
+// 06 Secure score record inventory (legacy score model where exposed; not risk-based Defender portal score)
+SecurityResources
+| where type =~ 'microsoft.security/securescores'
+| project subscriptionId, name, Current=todouble(properties.score.current), Max=todouble(properties.score.max), Percentage=todouble(properties.score.percentage)

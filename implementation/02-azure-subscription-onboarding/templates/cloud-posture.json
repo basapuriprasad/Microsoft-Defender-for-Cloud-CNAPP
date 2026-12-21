@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "enablePaidCspm": {
+      "type": "bool",
+      "defaultValue": false
+    },
+    "approvedExtensions": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": {
+        "description": "Explicit reviewed extension states; include every applicable component and any required additionalExtensionProperties."
+      }
+    }
+  },
+  "resources": [
+    {
+      "condition": "[and(parameters('enablePaidCspm'), not(empty(parameters('approvedExtensions'))))]",
+      "type": "Microsoft.Security/pricings",
+      "apiVersion": "2024-01-01",
+      "name": "CloudPosture",
+      "properties": {
+        "pricingTier": "Standard",
+        "extensions": "[parameters('approvedExtensions')]"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "properties": {
+    "pricingTier": "Standard",
+    "extensions": [
+      {
+        "name": "AgentlessVmScanning",
+        "isEnabled": "False"
+      },
+      {
+        "name": "AgentlessDiscoveryForKubernetes",
+        "isEnabled": "False"
+      },
+      {
+        "name": "ContainerRegistriesVulnerabilityAssessments",
+        "isEnabled": "False"
+      },
+      {
+        "name": "SensitiveDataDiscovery",
+        "isEnabled": "False"
+      },
+      {
+        "name": "EntraPermissionsManagement",
+        "isEnabled": "False"
+      }
+    ]
+  }
+}
