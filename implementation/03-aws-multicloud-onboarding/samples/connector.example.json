@@ -1,0 +1,17 @@
+{
+  "properties": {
+    "environmentName": "AWS",
+    "hierarchyIdentifier": "111111111111",
+    "environmentData": {
+      "environmentType": "AwsAccount"
+    },
+    "offerings": [
+      {
+        "offeringType": "CspmMonitorAws",
+        "nativeCloudConnection": {
+          "cloudRoleArn": "arn:aws:iam::111111111111:role/CspmMonitorAws"
+        }
+      }
+    ]
+  }
+}

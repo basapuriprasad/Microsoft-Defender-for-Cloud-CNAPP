@@ -10,6 +10,7 @@ Implementation notes, configuration examples and scripts for securing Azure, AWS
 |---|---|
 | [01 — Enterprise CNAPP architecture](implementation/01-enterprise-cnapp-architecture/README.md) | Coverage model, onboarding decisions, ownership, ARG queries and offline finding prioritization |
 | [02 — Azure subscription onboarding](implementation/02-azure-subscription-onboarding/README.md) | Foundational CSPM, plan configuration, scope checks, ARM, Terraform and verification |
+| [03 — AWS multicloud onboarding](implementation/03-aws-multicloud-onboarding/README.md) | Native connector, generated IAM/OIDC artifact, CloudFormation, Terraform and coverage checks |
 
 ## Working approach
 

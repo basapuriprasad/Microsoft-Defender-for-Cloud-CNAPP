@@ -1,0 +1,32 @@
+// Run independently in Azure Resource Graph Explorer at approved scopes.
+// 01 AWS connector inventory
+SecurityResources
+| where type =~ 'microsoft.security/securityconnectors'
+| where tostring(properties.environmentName) =~ 'AWS'
+| project id, name, subscriptionId, AwsAccount=tostring(properties.hierarchyIdentifier), location
+
+// 02 Selected connector offerings
+SecurityResources
+| where type =~ 'microsoft.security/securityconnectors'
+| where tostring(properties.environmentName) =~ 'AWS'
+| mv-expand Offering=properties.offerings
+| project name, AwsAccount=tostring(properties.hierarchyIdentifier), OfferingType=tostring(Offering.offeringType)
+
+// 03 AWS assessment inventory by reported source (inspect actual schema)
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| extend Source=tostring(properties.resourceDetails.Source)
+| summarize Records=count() by Source, Status=tostring(properties.status.code)
+
+// 04 Inspect AWS assessments (source discriminator can vary; check query 03)
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| where tostring(properties.resourceDetails.Source) =~ 'Aws'
+| project id, Recommendation=tostring(properties.displayName), State=tostring(properties.status.code), ResourceDetails=properties.resourceDetails
+
+// 05 Open AWS assessments by recommendation
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| where tostring(properties.resourceDetails.Source) =~ 'Aws' and tostring(properties.status.code) =~ 'Unhealthy'
+| summarize Records=count() by Recommendation=tostring(properties.displayName), Severity=tostring(properties.metadata.severity)
+// Counts are assessment records, not distinct resources or proof of coverage.

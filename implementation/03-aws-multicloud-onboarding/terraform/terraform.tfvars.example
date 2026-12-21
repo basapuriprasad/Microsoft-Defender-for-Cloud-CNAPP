@@ -1,0 +1,6 @@
+account_id            = "111111111111"
+aws_region            = "ap-south-1"
+stack_name            = "replace-with-approved-stack"
+template_path         = "/restricted/generated-template.json"
+template_sha256       = "0000000000000000000000000000000000000000000000000000000000000000"
+deploy_approved_stack = false
