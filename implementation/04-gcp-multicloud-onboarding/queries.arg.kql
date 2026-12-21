@@ -1,0 +1,30 @@
+// Azure Resource Graph Explorer, separate queries, approved scopes only.
+// 01 GCP connectors and project identity
+SecurityResources
+| where type =~ 'microsoft.security/securityconnectors'
+| where tostring(properties.environmentName) =~ 'GCP'
+| project id, name, subscriptionId, ProjectNumber=tostring(properties.hierarchyIdentifier),
+    ProjectId=tostring(properties.environmentData.projectDetails.projectId),
+    ScanInterval=toint(properties.environmentData.scanInterval)
+
+// 02 Selected offerings
+SecurityResources
+| where type =~ 'microsoft.security/securityconnectors' and tostring(properties.environmentName) =~ 'GCP'
+| mv-expand Offering=properties.offerings
+| project name, ProjectNumber=tostring(properties.hierarchyIdentifier), OfferingType=tostring(Offering.offeringType)
+
+// 03 Assessment source discovery (verify actual source discriminator)
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| summarize Records=count() by Source=tostring(properties.resourceDetails.Source), State=tostring(properties.status.code)
+
+// 04 GCP assessment detail if source discriminator matches
+SecurityResources
+| where type =~ 'microsoft.security/assessments' and tostring(properties.resourceDetails.Source) =~ 'Gcp'
+| project id, Recommendation=tostring(properties.displayName), State=tostring(properties.status.code), ResourceDetails=properties.resourceDetails
+
+// 05 Unhealthy GCP assessment records, not distinct assets
+SecurityResources
+| where type =~ 'microsoft.security/assessments' and tostring(properties.resourceDetails.Source) =~ 'Gcp'
+| where tostring(properties.status.code) =~ 'Unhealthy'
+| summarize Records=count() by Recommendation=tostring(properties.displayName), Severity=tostring(properties.metadata.severity)

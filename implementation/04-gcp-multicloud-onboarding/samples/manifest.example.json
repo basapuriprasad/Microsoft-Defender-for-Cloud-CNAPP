@@ -1,0 +1,8 @@
+{
+  "project_id": "example-cnapp-pilot",
+  "project_number": "123456789012",
+  "script_sha256": "replace-with-reviewed-sha256",
+  "approved_offerings": [
+    "CspmMonitorGcp"
+  ]
+}

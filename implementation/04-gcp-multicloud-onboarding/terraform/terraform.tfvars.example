@@ -1,0 +1,10 @@
+# Set subscription_id and tenant_id using approved TF_VAR environment variables.
+resource_group            = "replace-with-approved-rg"
+connector_name            = "replace-with-approved-connector"
+location                  = "centralindia"
+project_id                = "example-cnapp-pilot"
+project_number            = "123456789012"
+connector_path            = "/restricted/approved-connector.json"
+connector_sha256          = "0000000000000000000000000000000000000000000000000000000000000000"
+approved_offerings        = ["CspmMonitorGcp"]
+deploy_approved_connector = false

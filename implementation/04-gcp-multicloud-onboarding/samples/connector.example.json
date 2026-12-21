@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "environmentName": "GCP",
+    "hierarchyIdentifier": "123456789012",
+    "environmentData": {
+      "environmentType": "GcpProject",
+      "scanInterval": 12,
+      "projectDetails": {
+        "projectId": "example-cnapp-pilot",
+        "projectNumber": "123456789012"
+      }
+    },
+    "offerings": [
+      {
+        "offeringType": "CspmMonitorGcp",
+        "nativeCloudConnection": {
+          "serviceAccountEmailAddress": "microsoft-defender-cspm@example-cnapp-pilot.iam.gserviceaccount.com",
+          "workloadIdentityProviderId": "cspm"
+        }
+      }
+    ]
+  }
+}
