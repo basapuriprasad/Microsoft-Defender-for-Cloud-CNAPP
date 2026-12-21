@@ -14,6 +14,7 @@ Implementation notes, configuration examples and scripts for securing Azure, AWS
 | [04 — GCP multicloud onboarding](implementation/04-gcp-multicloud-onboarding/README.md) | Workload identity federation, generated onboarding script, Terraform and coverage verification |
 | [05 — CSPM and Secure Score optimization](implementation/05-cspm-secure-score-optimization/README.md) | Score models, remediation, exemptions, policy audit and finding reporting |
 | [06 — Defender for Servers P1 and P2](implementation/06-defender-for-servers/README.md) | VM and Arc onboarding, MDE, antivirus coexistence, scanner coverage and plan configuration |
+| [07 — Agentless scanning and vulnerability management](implementation/07-agentless-scanning-vulnerability-management/README.md) | Multicloud scanner coverage, CVE prioritization, SLA reporting, exclusions and Terraform |
 
 ## Working approach
 
