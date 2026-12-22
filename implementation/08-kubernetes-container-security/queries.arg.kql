@@ -1,0 +1,34 @@
+// Run independently in Azure Resource Graph Explorer at approved scopes.
+// 01 AKS and Arc-enabled Kubernetes resource inventory
+Resources
+| where type in~ ('microsoft.containerservice/managedclusters','microsoft.kubernetes/connectedclusters')
+| project id, name, subscriptionId, type, location
+
+// 02 AKS Defender security profile, where exposed
+Resources
+| where type =~ 'microsoft.containerservice/managedclusters'
+| project id, name, DefenderProfile=properties.securityProfile.defender
+
+// 03 Containers pricing records
+SecurityResources
+| where type =~ 'microsoft.security/pricings' and name =~ 'Containers'
+| project id, subscriptionId, Tier=tostring(properties.pricingTier), Extensions=properties.extensions
+
+// 04 AWS/GCP connector offerings
+SecurityResources
+| where type =~ 'microsoft.security/securityconnectors'
+| mv-expand Offering=properties.offerings
+| where tostring(Offering.offeringType) in~ ('DefenderForContainersAws','DefenderForContainersGcp')
+| project id, name, Cloud=tostring(properties.environmentName), Offering=tostring(Offering.offeringType)
+
+// 05 Kubernetes and container recommendation candidates, not exhaustive
+SecurityResources
+| where type =~ 'microsoft.security/assessments'
+| where tostring(properties.displayName) contains 'container' or tostring(properties.displayName) contains 'Kubernetes'
+| project id, Recommendation=tostring(properties.displayName), State=tostring(properties.status.code), ResourceDetails=properties.resourceDetails
+
+// 06 Inspect subassessment records; narrow by actual parent assessment identity after review
+SecurityResources
+| where type =~ 'microsoft.security/assessments/subassessments'
+| project id, Finding=tostring(properties.displayName), Severity=tostring(properties.status.severity), ResourceDetails=properties.resourceDetails
+// Missing rows are not proof of coverage or of absence of vulnerabilities.

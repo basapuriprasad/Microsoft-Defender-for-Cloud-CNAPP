@@ -1,0 +1,23 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pilot-pod-reader
+  namespace: cnapp-pilot
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pilot-pod-reader
+  namespace: cnapp-pilot
+subjects:
+  - kind: Group
+    name: replace-with-approved-reviewer-group
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: pilot-pod-reader
+  apiGroup: rbac.authorization.k8s.io

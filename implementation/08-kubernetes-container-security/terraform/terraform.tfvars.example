@@ -1,0 +1,4 @@
+# Set subscription and tenant through approved TF_VAR environment values.
+pricing_path         = "/restricted/approved-containers-pricing.json"
+pricing_sha256       = "0000000000000000000000000000000000000000000000000000000000000000"
+enable_approved_plan = false
